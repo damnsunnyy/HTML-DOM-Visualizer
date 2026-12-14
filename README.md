@@ -327,3 +327,13 @@ Built as a comprehensive HTML parsing and visualization exercise demonstrating:
 ## License
 
 Open source - feel free to use, modify, and distribute for educational and commercial purposes.
+
+## Project scope and engineering notes
+
+> **Project focus:** Dependency-free browser tool that parses HTML and explores the resulting node tree, details and statistics.
+
+Treat pasted HTML as untrusted input. Verify malformed markup, large input, safe rendering, keyboard navigation and narrow-screen layouts.
+
+### Verification status
+
+Build, automated tests, accessibility, responsive behaviour, deployment availability and Lighthouse metrics must be recorded from an actual run. No score or live availability is asserted until measured.
