@@ -140,7 +140,7 @@ class DOMVisualizer {
       // Clear node info
       this.nodeInfo.innerHTML = '<p class="empty-state">Select a node to view details</p>';
     } catch (error) {
-      this.treeDisplay.innerHTML = `<p class="error">Error parsing HTML: ${error.message}</p>`;
+      this.treeDisplay.innerHTML = `<p class="error">Error parsing HTML: ${escapeHTML(error.message)}</p>`;
       this.nodeInfo.innerHTML = '<p class="empty-state">Error occurred during parsing</p>';
     }
   }
@@ -254,13 +254,13 @@ class DOMVisualizer {
         <h3>Node Information</h3>
         <div class="detail-item">
           <span class="detail-label">Type:</span>
-          <span class="detail-value">${details.type}</span>
+          <span class="detail-value">${escapeHTML(details.type)}</span>
         </div>`;
 
     if (details.tagName !== 'N/A') {
       html += `<div class="detail-item">
         <span class="detail-label">Tag:</span>
-        <span class="detail-value">&lt;${details.tagName}&gt;</span>
+        <span class="detail-value">&lt;${escapeHTML(details.tagName)}&gt;</span>
       </div>`;
     }
 
@@ -272,7 +272,7 @@ class DOMVisualizer {
     if (details.parentTag) {
       html += `<div class="detail-item">
         <span class="detail-label">Parent:</span>
-        <span class="detail-value">&lt;${details.parentTag}&gt;</span>
+        <span class="detail-value">&lt;${escapeHTML(details.parentTag)}&gt;</span>
       </div>`;
     }
 
@@ -282,8 +282,8 @@ class DOMVisualizer {
       html += '<div class="detail-section"><h3>Attributes</h3>';
       for (const [key, value] of Object.entries(details.attributes)) {
         html += `<div class="detail-item attribute">
-          <span class="detail-label">${key}:</span>
-          <span class="detail-value">"${value}"</span>
+          <span class="detail-label">${escapeHTML(key)}:</span>
+          <span class="detail-value">"${escapeHTML(value)}"</span>
         </div>`;
       }
       html += '</div>';
@@ -490,9 +490,13 @@ class DOMVisualizer {
  * @returns {string} Escaped text
  */
 function escapeHTML(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  return String(text ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
 }
 
 // Initialize application when DOM is ready
