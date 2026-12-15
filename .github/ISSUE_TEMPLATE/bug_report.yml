@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible parser or visualization issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal HTML input
+      description: Remove scripts, personal data, and unrelated markup.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected tree structure
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
