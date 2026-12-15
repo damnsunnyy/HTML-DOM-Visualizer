@@ -1,8 +1,10 @@
 # HTML DOM Tree Visualizer
 
+[![Parser CI](https://github.com/damnsunnyy/HTML-DOM-Visualizer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damnsunnyy/HTML-DOM-Visualizer/actions/workflows/ci.yml) [![Pages deployment](https://github.com/damnsunnyy/HTML-DOM-Visualizer/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/damnsunnyy/HTML-DOM-Visualizer/actions/workflows/pages.yml)
+
 **Live demo:** [https://damnsunnyy.github.io/HTML-DOM-Visualizer/](https://damnsunnyy.github.io/HTML-DOM-Visualizer/)
 
-A powerful web application that parses HTML code and visualizes the resulting DOM tree structure in real-time. Built with vanilla JavaScript, featuring a developer-tool-style interface.
+A developer-tool-style educational application that parses HTML-like input with a custom JavaScript parser and visualizes a DOM-like tree. It implements a useful subset of HTML parsing; it is not a standards-compliant replacement for a browser's HTML5 parser.
 
 ## Features
 
@@ -172,6 +174,18 @@ document
 6. **Export Results**
    - Click "Copy JSON" to copy tree structure to clipboard
    - Click "Export" to download as JSON file
+
+## Automated quality checks
+
+Run the same checks used by GitHub Actions:
+
+```bash
+bash test_structure.sh
+```
+
+The suite syntax-checks the parser, tree utilities, and UI controller, then tests nested elements, parent links, void elements, comments, attributes, tree statistics, searches, JSON serialization, malformed input, and HTML escaping. User-supplied markup is treated as inert data and is never executed.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Test Cases Verified
 
