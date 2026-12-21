@@ -76,3 +76,24 @@ test("handles empty and malformed input without throwing", () => {
   assert.equal(context.parseHTML("").children.length, 0);
   assert.equal(context.parseHTML("<div><p>unfinished").children[0].tagName, "div");
 });
+
+
+test("normalizes non-string input and accepts null as an empty document", () => {
+  assert.equal(context.parseHTML(null).children.length, 0);
+  assert.equal(context.parseHTML(42).children.length, 1);
+});
+
+test("rejects excessively deep markup before exhausting the JavaScript stack", () => {
+  const nested = "<div>".repeat(20) + "x" + "</div>".repeat(20);
+  assert.throws(() => context.HTMLParser && new context.HTMLParser(nested, { maxDepth: 10 }).parse(), /maximum nesting depth/);
+});
+
+test("rejects documents that exceed the configured node budget", () => {
+  const parser = new context.HTMLParser("<div><p>a</p><p>b</p></div>", { maxNodes: 3 });
+  assert.throws(() => parser.parse(), /node limit/);
+});
+
+test("rejects invalid parser resource limits", () => {
+  assert.throws(() => new context.HTMLParser("", { maxDepth: 0 }), /positive integers/);
+  assert.throws(() => new context.HTMLParser("", { maxNodes: 1.5 }), /positive integers/);
+});
