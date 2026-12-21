@@ -6,10 +6,16 @@
  */
 
 class HTMLParser {
-  constructor(html) {
-    this.html = html;
+  constructor(html, { maxDepth = 256, maxNodes = 100_000 } = {}) {
+    if (!Number.isInteger(maxDepth) || maxDepth < 1 || !Number.isInteger(maxNodes) || maxNodes < 1) {
+      throw new TypeError('Parser limits must be positive integers.');
+    }
+    this.html = String(html ?? '');
     this.position = 0;
-    this.length = html.length;
+    this.length = this.html.length;
+    this.maxDepth = maxDepth;
+    this.maxNodes = maxNodes;
+    this.nodeCount = 0;
   }
 
   /**
@@ -29,6 +35,10 @@ class HTMLParser {
    * @returns {Object} Node object
    */
   createNode(type, tagName = null) {
+    this.nodeCount += 1;
+    if (this.nodeCount > this.maxNodes) {
+      throw new RangeError(`HTML input exceeds the ${this.maxNodes.toLocaleString()} node limit.`);
+    }
     return {
       type,
       tagName,
@@ -43,7 +53,10 @@ class HTMLParser {
    * Parse child nodes recursively
    * @param {Object} parentNode - Parent node to add children to
    */
-  parseNodes(parentNode) {
+  parseNodes(parentNode, depth = 0) {
+    if (depth > this.maxDepth) {
+      throw new RangeError(`HTML input exceeds the maximum nesting depth of ${this.maxDepth}.`);
+    }
     while (this.position < this.length) {
       // Skip whitespace between tags
       this.skipWhitespace();
@@ -64,7 +77,7 @@ class HTMLParser {
           this.position++; // Skip the '>'
         } else {
           // Parse element
-          const element = this.parseElement();
+          const element = this.parseElement(depth);
           if (element) {
             element.parent = parentNode;
             parentNode.children.push(element);
@@ -85,7 +98,7 @@ class HTMLParser {
    * Parse an HTML element
    * @returns {Object|null} Element node or null if parsing fails
    */
-  parseElement() {
+  parseElement(depth = 0) {
     if (this.peek() !== '<') return null;
 
     this.position++; // Skip '<'
@@ -125,7 +138,7 @@ class HTMLParser {
     }
 
     // Parse child nodes
-    this.parseNodes(node);
+    this.parseNodes(node, depth + 1);
 
     // Parse closing tag
     this.skipWhitespace();
@@ -352,7 +365,7 @@ class HTMLParser {
  * @param {string} html - HTML string to parse
  * @returns {Object} Root node of the tree
  */
-function parseHTML(html) {
-  const parser = new HTMLParser(html);
+function parseHTML(html, options) {
+  const parser = new HTMLParser(html, options);
   return parser.parse();
 }
